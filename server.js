@@ -218,7 +218,7 @@ app.get("/teachers/:id/lessons", async function (req, res, next) {
         return res.status(400).json({ error: "Invalid teacher id" });
     }
     try {
-        const teacher = await teachers.findOne({ _id: new ObjectId(req.params.id) });
+        const teacher= await teachers.findOne({ _id: new ObjectId(req.params.id) });
         if (!teacher) {
             return res.status(404).json({ error: "Teacher not found" });
         }
