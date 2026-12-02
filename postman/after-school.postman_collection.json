@@ -1,12 +1,22 @@
 {
   "info": {
     "name": "After-School Lessons API",
-    "description": "Requests for the CST3144 Express.js back-end. Change the baseUrl variable to the render.com address once the server is deployed.",
+    "description": "Requests for the CST3144 Express.js back-end on render.com. Change baseUrl to http://localhost:3000 to test the server locally. teacherId is Omar Haddad (Mathematics, Science).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000" },
-    { "key": "lessonId", "value": "6af460507bea4599f4fd86a0" }
+    {
+      "key": "baseUrl",
+      "value": "https://m00987025-after-school.onrender.com"
+    },
+    {
+      "key": "lessonId",
+      "value": "6af460507bea4599f4fd86a0"
+    },
+    {
+      "key": "teacherId",
+      "value": "6b0dd187df52b2f4e1e364f6"
+    }
   ],
   "item": [
     {
@@ -20,11 +30,20 @@
       "name": "POST new order",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"name\": \"Sara Ahmed\",\n  \"phone\": \"0501234567\",\n  \"lessons\": [\n    { \"lessonId\": \"{{lessonId}}\", \"spaces\": 2 }\n  ]\n}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{baseUrl}}/orders"
       }
@@ -33,11 +52,20 @@
       "name": "PUT update lesson space",
       "request": {
         "method": "PUT",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"space\": 3\n}",
-          "options": { "raw": { "language": "json" } }
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
         },
         "url": "{{baseUrl}}/lessons/{{lessonId}}"
       }
@@ -54,6 +82,34 @@
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/images/does-not-exist.png"
+      }
+    },
+    {
+      "name": "GET search lessons (q=ma)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/search?q=ma"
+      }
+    },
+    {
+      "name": "GET all teachers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/teachers"
+      }
+    },
+    {
+      "name": "GET lessons of one teacher",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/teachers/{{teacherId}}/lessons"
+      }
+    },
+    {
+      "name": "GET enrolment for a lesson",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/enrolment/{{lessonId}}"
       }
     }
   ]
