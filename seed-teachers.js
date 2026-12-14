@@ -1,18 +1,7 @@
-// =====================================================
-//  seed-teachers.js - run ONCE to fill the "teachers" collection.
-//  Run it with:   node --env-file=.env seed-teachers.js
-//
-//  Each teacher has a firstName, a lastName and lessonIds:
-//  the _ids of the lessons they teach (one teacher can teach many lessons).
-//  The lessons are matched by their topic, so the real _ids from Atlas are used.
-// =====================================================
-
 const { MongoClient } = require("mongodb");
 
 const client = new MongoClient(process.env.MONGODB_URI);
 
-// Which teacher teaches which subjects. Each word is matched against
-// the lesson's topic, ignoring capitals (e.g. "math" matches "Maths").
 const teacherList = [
     { firstName: "Omar",   lastName: "Haddad",  subjects: ["math", "science"] },
     { firstName: "Emily",  lastName: "Carter",  subjects: ["english"] },
@@ -30,7 +19,6 @@ async function seed() {
         const teachers = db.collection("teachers");
 
         const docs = teacherList.map(function (t) {
-            // keep the lessons whose topic contains one of this teacher's subjects
             const taught = lessons.filter(function (lesson) {
                 return t.subjects.some(function (s) {
                     return lesson.topic.toLowerCase().includes(s);
@@ -43,7 +31,7 @@ async function seed() {
             };
         });
 
-        await teachers.deleteMany({});          // start clean, so running it twice is safe
+        await teachers.deleteMany({});
         await teachers.insertMany(docs);
 
         docs.forEach(function (d) {
