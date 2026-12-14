@@ -153,6 +153,54 @@ app.put("/lessons/:id", async function (req, res, next) {
 });
 
 
+// ---------- Challenge routes ----------
+
+// GET /search?q=a -> lessons whose topic, location, price OR space contains q.
+// The search is done by MongoDB here in the back-end, not by Vue.
+// Example: /search?q=ma  ->  Maths, Robotics in Dubai Marina, ...
+app.get("/search", async function (req, res, next) {
+    const q = (req.query.q || "").trim();
+
+    // Empty search -> just return every lesson, like GET /lessons.
+    if (q === "") {
+        try {
+            return res.json(await lessons.find({}).toArray());
+        } catch (error) {
+            return next(error);
+        }
+    }
+
+    // Characters like "." or "(" have a special meaning in a regular
+    // expression, so we put a "\" in front of them to search for them literally.
+    const safeText = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    // price and space are numbers, and a regex only works on text,
+    // so $toString turns them into text first. options "i" = ignore capitals.
+    function contains(field) {
+        return {
+            $regexMatch: {
+                input: { $toString: "$" + field },
+                regex: safeText,
+                options: "i"
+            }
+        };
+    }
+
+    try {
+        const result = await lessons.find({
+            // $expr lets us use these expressions inside a normal find().
+            // $or: the lesson matches if ANY of the four fields contains the text.
+            $expr: {
+                $or: [contains("topic"), contains("location"), contains("price"), contains("space")]
+            }
+        }).toArray();
+        res.json(result);
+    } catch (error) {
+        next(error);
+    }
+});
+
+
 // ---------- Error handler ----------
 // Express treats a middleware with FOUR parameters (err, req, res, next)
 // as an error handler. Any route that calls next(error) ends up here.
