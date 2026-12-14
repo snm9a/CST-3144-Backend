@@ -210,6 +210,25 @@ app.get("/teachers", async function (req, res, next) {
     }
 });
 
+// GET /teachers/:id/lessons -> all the lessons taught by one teacher.
+// Each teacher document stores the _ids of their lessons in "lessonIds",
+// so we look the teacher up, then find the lessons whose _id is $in that list.
+app.get("/teachers/:id/lessons", async function (req, res, next) {
+    if (!ObjectId.isValid(req.params.id)) {
+        return res.status(400).json({ error: "Invalid teacher id" });
+    }
+    try {
+        const teacher = await teachers.findOne({ _id: new ObjectId(req.params.id) });
+        if (!teacher) {
+            return res.status(404).json({ error: "Teacher not found" });
+        }
+        const result = await lessons.find({ _id: { $in: teacher.lessonIds } }).toArray();
+        res.json(result);
+    } catch (error) {
+        next(error);
+    }
+});
+
 
 // ---------- Error handler ----------
 // Express treats a middleware with FOUR parameters (err, req, res, next)
