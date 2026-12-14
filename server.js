@@ -38,7 +38,22 @@ const orders = db.collection("orders");        // orders placed at checkout
 //    Without this, req.body would be undefined in the POST and PUT routes.
 app.use(express.json());
 
-// 2) CORS: the front-end lives on GitHub Pages and this server on render.com.
+// 2) Logger: prints every request to the console.
+//    On render.com these lines appear in the "Logs" tab.
+//    Example output:
+//      2026-11-18T10:15:02.123Z PUT /lessons/6740...
+//        body: {"space":3}
+//    -> the time, the HTTP method, the URL, and (for POST/PUT) the data sent.
+app.use(function (req, res, next) {
+    const time = new Date().toISOString();
+    console.log(time + " " + req.method + " " + req.url);
+    if (req.method === "POST" || req.method === "PUT") {
+        console.log("  body:", JSON.stringify(req.body));
+    }
+    next(); // pass the request on to the next middleware / route
+});
+
+// 3) CORS: the front-end lives on GitHub Pages and this server on render.com.
 //    They are different "origins", so the browser blocks the requests unless
 //    the server sends these headers to say it is allowed.
 app.use(function (req, res, next) {
@@ -52,21 +67,6 @@ app.use(function (req, res, next) {
         return res.sendStatus(204); // 204 = OK, no content
     }
     next();
-});
-
-// 3) Logger: prints every request to the console.
-//    On render.com these lines appear in the "Logs" tab.
-//    Example output:
-//      2026-11-18T10:15:02.123Z PUT /lessons/6740...
-//        body: {"space":3}
-//    -> the time, the HTTP method, the URL, and (for POST/PUT) the data sent.
-app.use(function (req, res, next) {
-    const time = new Date().toISOString();
-    console.log(time + " " + req.method + " " + req.url);
-    if (req.method === "POST" || req.method === "PUT") {
-        console.log("  body:", JSON.stringify(req.body));
-    }
-    next(); // pass the request on to the next middleware / route
 });
 
 // 4) Static files: requests to /images/... are served from the "images" folder.
