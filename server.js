@@ -28,6 +28,7 @@ const client = new MongoClient(process.env.MONGODB_URI);
 const db = client.db("Lesson");
 const lessons = db.collection("after_school"); // lesson information
 const orders = db.collection("orders");        // orders placed at checkout
+const teachers = db.collection("teachers");    // teachers and the lessons they teach (challenge task)
 
 
 // ---------- Middleware ----------
@@ -195,6 +196,15 @@ app.get("/search", async function (req, res, next) {
             }
         }).toArray();
         res.json(result);
+    } catch (error) {
+        next(error);
+    }
+});
+
+// GET /teachers -> every teacher (firstName, lastName, lessonIds).
+app.get("/teachers", async function (req, res, next) {
+    try {
+        res.json(await teachers.find({}).sort({ lastName: 1 }).toArray());
     } catch (error) {
         next(error);
     }
