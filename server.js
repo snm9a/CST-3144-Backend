@@ -229,6 +229,32 @@ app.get("/teachers/:id/lessons", async function (req, res, next) {
     }
 });
 
+// GET /enrolment/:lessonid -> how many spaces have already been bought for a lesson.
+// Each order looks like { name, phone, lessons: [ { lessonId, spaces }, ... ] },
+// so we use an aggregation pipeline:
+//   $unwind  -> one document per lesson inside each order
+//   $match   -> keep only the lesson we asked about
+//   $group   -> add up its "spaces"
+app.get("/enrolment/:lessonid", async function (req, res, next) {
+    const lessonId = req.params.lessonid;
+    if (!ObjectId.isValid(lessonId)) {
+        return res.status(400).json({ error: "Invalid lesson id" });
+    }
+    try {
+        const result = await orders.aggregate([
+            { $unwind: "$lessons" },
+            { $match: { "lessons.lessonId": lessonId } },
+            { $group: { _id: null, enrolment: { $sum: "$lessons.spaces" } } }
+        ]).toArray();
+
+        // No orders for this lesson -> result is [] -> enrolment is 0.
+        const enrolment = result.length > 0 ? result[0].enrolment : 0;
+        res.json({ lessonId: lessonId, enrolment: enrolment });
+    } catch (error) {
+        next(error);
+    }
+});
+
 
 // ---------- Error handler ----------
 // Express treats a middleware with FOUR parameters (err, req, res, next)
